@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>FDE Academy — Zero to Forward Deployed Engineer</title>
+<!-- v4: 0-to-1/1-to-100 stages, dict chat prompts, Day 0 tracker -->
+<style>
+:root{color-scheme:light;--blue:#1976D2;--blue-dark:#1565C0;--blue-light:#E3F0FC;--green:#1B9E4B;--green-light:#E6F7EE;--orange:#E87722;--orange-light:#FEF3EA;--gray-50:#F8F9FB;--gray-100:#F0F2F5;--gray-200:#E4E7EC;--gray-400:#9AA3B2;--gray-600:#5C6478;--gray-800:#1E2535;--white:#FFFFFF;--sidebar-w:268px;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,0.08);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans','Segoe UI',-apple-system,BlinkMacSystemFont,'Inter',Roboto,Arial,sans-serif;background:var(--gray-50);color:var(--gray-800);}
+.top-header{position:fixed;top:0;left:0;right:0;z-index:300;background:var(--white);border-bottom:1px solid var(--gray-200);height:60px;display:flex;align-items:center;padding:0 24px;gap:16px;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.header-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--blue);}
+.logo-box{width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:800;}
+.header-sep{width:1px;height:24px;background:var(--gray-200);}
+.header-title{font-size:14px;color:var(--gray-600);font-weight:500;}
+.header-badge{margin-left:auto;background:var(--blue-light);color:var(--blue);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;white-space:nowrap;}
+.layout{display:flex;margin-top:60px;min-height:calc(100vh - 60px);}
+.sidebar{width:var(--sidebar-w);position:fixed;top:60px;left:0;bottom:0;background:var(--white);border-right:1px solid var(--gray-200);overflow-y:auto;z-index:50;padding-bottom:24px;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:4px;}
+.nav-group{padding:16px 0 4px;}
+.nav-section-label{font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:1.2px;text-transform:uppercase;padding:0 18px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:500;color:var(--gray-600);border-left:3px solid transparent;transition:all 0.15s;user-select:none;}
+.nav-item:hover{color:var(--blue);background:var(--blue-light);}
+.nav-item.active{color:var(--blue);background:var(--blue-light);border-left-color:var(--blue);font-weight:600;}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--gray-100);color:var(--gray-600);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-item.active .step-num{background:var(--blue);color:white;}
+.step-num.done{background:var(--green);color:#fff;}
+.nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.nav-meta{margin-left:auto;font-size:10px;font-weight:700;color:var(--gray-400);}
+.sidebar-progress{margin:16px 18px 0;background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:10px;padding:14px;}
+.sp-label{font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;justify-content:space-between;}
+.sp-pct{color:var(--blue);}
+.sp-bar{height:8px;background:var(--gray-200);border-radius:6px;overflow:hidden;}
+.sp-fill{height:100%;background:linear-gradient(90deg,#1976D2,#0288D1);border-radius:6px;transition:width 0.4s ease;}
+.main{margin-left:var(--sidebar-w);flex:1;padding:36px 40px 60px;max-width:calc(100vw - var(--sidebar-w));}
+.hero{background:linear-gradient(135deg,#0D47A1 0%,#1976D2 60%,#0288D1 100%);border-radius:16px;padding:44px 52px;color:white;margin-bottom:32px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.hero::after{content:'';position:absolute;bottom:-70px;right:100px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.04);}
+.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;margin-bottom:12px;}
+.hero h1{font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-0.5px;margin-bottom:14px;}
+.hero p{font-size:15px;opacity:0.88;line-height:1.65;max-width:620px;margin-bottom:24px;}
+.hero-meta{display:flex;gap:28px;flex-wrap:wrap;position:relative;z-index:1;}
+.hero-meta-item{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;opacity:0.9;}
+.section-header{margin-bottom:22px;padding-bottom:16px;border-bottom:2px solid var(--gray-100);}
+.section-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:8px;}
+.section-title{font-size:24px;font-weight:800;color:var(--gray-800);letter-spacing:-0.3px;margin-bottom:8px;}
+.section-desc{font-size:14px;color:var(--gray-600);line-height:1.65;max-width:760px;}
+.card{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--gray-200);padding:26px;margin-bottom:18px;box-shadow:var(--shadow);}
+.card-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;}
+.card-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--blue-light);}
+.card-title{font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:4px;}
+.card-subtitle{font-size:13px;color:var(--gray-600);line-height:1.55;}
+.field-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.field-table th{text-align:left;font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.8px;padding:8px 12px;background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
+.field-table td{padding:12px;font-size:13px;color:var(--gray-800);border-bottom:1px solid var(--gray-100);vertical-align:top;line-height:1.6;}
+.field-table tr:last-child td{border-bottom:none;}
+.field-name{font-weight:700;white-space:nowrap;}
+.field-table td.field-name{color:var(--blue-dark);}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:8px;margin-top:14px;font-size:13px;line-height:1.6;}
+.callout-info{background:var(--blue-light);border:1px solid #BBDEFB;color:#1565C0;}
+.callout-warn{background:var(--orange-light);border:1px solid #FFD8B3;color:#9C4A00;}
+.callout-success{background:var(--green-light);border:1px solid #B8EDCC;color:#145A32;}
+.callout-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;border-radius:4px;padding:3px 8px;margin:2px 4px 2px 0;}
+.badge-blue{background:var(--blue-light);color:var(--blue);}
+.badge-green{background:var(--green-light);color:var(--green);}
+.badge-orange{background:var(--orange-light);color:var(--orange);}
+.badge-gray{background:var(--gray-100);color:var(--gray-600);}
+.week-card{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--gray-200);margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden;}
+.week-head{display:flex;align-items:center;gap:14px;padding:18px 24px;cursor:pointer;user-select:none;transition:background 0.15s;}
+.week-head:hover{background:var(--gray-50);}
+.week-num{width:40px;height:40px;border-radius:10px;background:var(--blue-light);color:var(--blue);font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;line-height:1.1;}
+.week-num span{font-size:8px;font-weight:700;letter-spacing:0.5px;}
+.week-num.wk-done{background:var(--green);color:#fff;}
+.week-title{font-size:15px;font-weight:700;flex:1;}
+.week-title small{display:block;font-size:12px;font-weight:500;color:var(--gray-600);margin-top:2px;}
+.week-chev{color:var(--gray-400);font-size:13px;transition:transform 0.2s;flex-shrink:0;}
+.week-card.open .week-chev{transform:rotate(180deg);}
+.week-body{display:none;padding:0 24px 22px;border-top:1px solid var(--gray-100);}
+.week-card.open .week-body{display:block;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.wk-sec-label{font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:1px;margin:18px 0 10px;display:flex;align-items:center;gap:8px;}
+.wk-sec-label::after{content:'';flex:1;height:1px;background:var(--gray-200);}
+.wk-learn li{font-size:13px;color:var(--gray-600);line-height:1.65;margin-bottom:7px;}
+.wk-learn{padding-left:18px;}
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:8px;background:var(--gray-50);border:1.5px solid var(--gray-200);margin-bottom:8px;font-size:13px;line-height:1.5;color:var(--gray-800);}
+.task-row input{margin-top:3px;accent-color:var(--green);width:15px;height:15px;flex-shrink:0;cursor:pointer;}
+.task-row.checked{background:var(--green-light);border-color:#B8EDCC;color:#145A32;}
+.prompt-box{background:#F6F8FC;border:1.5px solid var(--gray-200);border-radius:10px;padding:14px 16px;margin-bottom:10px;position:relative;}
+.prompt-target{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--blue);margin-bottom:6px;}
+.prompt-text{font-size:12.5px;color:var(--gray-800);line-height:1.6;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;}
+.copy-btn{position:absolute;top:10px;right:10px;border:1.5px solid var(--gray-200);background:var(--white);color:var(--gray-600);font-size:11px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit;transition:all 0.15s;}
+.copy-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.project-card{background:var(--white);border:1.5px solid #B8EDCC;border-radius:14px;overflow:hidden;margin-top:24px;box-shadow:0 2px 12px rgba(27,158,75,0.08);}
+.project-head{display:flex;align-items:center;gap:14px;padding:18px 24px;background:linear-gradient(135deg,#146C3A 0%,#1B9E4B 100%);color:#fff;}
+.project-icon{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.project-title{font-size:15px;font-weight:700;}
+.project-sub{font-size:12px;opacity:0.8;margin-top:2px;}
+.project-body{padding:20px 24px;}
+.project-body p{font-size:13px;color:var(--gray-600);line-height:1.65;margin-bottom:12px;}
+.step-footer{display:flex;align-items:center;justify-content:space-between;padding:24px 0 0;margin-top:8px;border-top:1.5px solid var(--gray-100);}
+.step-footer-center{font-size:12px;font-weight:600;color:var(--gray-400);letter-spacing:0.3px;}
+.step-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;border:1.5px solid var(--gray-200);background:var(--white);font-size:13px;font-weight:600;color:var(--gray-600);cursor:pointer;font-family:inherit;transition:all 0.15s;}
+.step-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.step-btn.step-btn-next{background:var(--blue);border-color:var(--blue);color:white;}
+.step-btn.step-btn-next:hover{background:var(--blue-dark);}
+.step-btn.hide{visibility:hidden;pointer-events:none;}
+.ov-table{width:100%;border-collapse:collapse;}
+.ov-table th{text-align:left;font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.8px;padding:8px 12px;background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
+.ov-table td{padding:12px;font-size:13px;border-bottom:1px solid var(--gray-100);line-height:1.5;vertical-align:top;}
+.ov-table tr{cursor:pointer;transition:background 0.12s;}
+.ov-table tbody tr:hover{background:var(--blue-light);}
+.stack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px;}
+.stack-card{background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:10px;padding:16px;}
+.stack-title{font-size:13px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.stack-desc{font-size:12px;color:var(--gray-600);line-height:1.55;}
+.prereq-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
+.prereq-card{flex:1;min-width:180px;background:var(--white);border:1.5px solid var(--gray-200);border-radius:10px;padding:18px;display:flex;gap:12px;}
+.prereq-icon{font-size:24px;flex-shrink:0;}
+.prereq-title{font-size:13px;font-weight:700;margin-bottom:4px;}
+.prereq-desc{font-size:12px;color:var(--gray-600);line-height:1.5;}
+.wk-prog{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-right:4px;}
+.wk-frac{font-size:11px;font-weight:700;color:var(--gray-400);min-width:26px;text-align:right;}
+.wk-mini{width:52px;height:6px;background:var(--gray-100);border-radius:4px;overflow:hidden;}
+.wk-mini-fill{height:100%;background:var(--blue);border-radius:4px;transition:width 0.3s;}
+.wk-mini-fill.full{background:var(--green);}
+.heat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:4px;}
+.heat-cell{border:1.5px solid var(--gray-200);border-radius:8px;padding:8px 6px 7px;text-align:center;cursor:pointer;background:var(--white);transition:all 0.15s;}
+.heat-cell:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(25,118,210,0.12);transform:translateY(-1px);}
+.heat-label{font-size:10px;font-weight:800;color:var(--gray-600);margin-bottom:5px;letter-spacing:0.3px;}
+.heat-bar{height:5px;background:var(--gray-100);border-radius:3px;overflow:hidden;margin-bottom:5px;}
+.heat-fill{height:100%;background:var(--blue);border-radius:3px;transition:width 0.3s;}
+.heat-pct{font-size:9px;font-weight:700;color:var(--gray-400);}
+.heat-cell.heat-done{background:var(--green-light);border-color:#B8EDCC;}
+.heat-cell.heat-done .heat-fill{background:var(--green);}
+.heat-cell.heat-done .heat-label{color:var(--green);}
+.heat-cell.heat-part{border-color:#90CAF9;background:#F7FBFF;}
+.setup-item{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1.5px solid var(--gray-200);border-radius:10px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);}
+.setup-item.checked{background:var(--green-light);border-color:#B8EDCC;}
+.setup-item input{margin-top:3px;accent-color:var(--green);width:16px;height:16px;flex-shrink:0;cursor:pointer;}
+.si-main{flex:1;min-width:0;}
+.si-title{font-size:13.5px;font-weight:700;color:var(--gray-800);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.setup-item.checked .si-title{color:#145A32;}
+.si-how{font-size:12.5px;color:var(--gray-600);line-height:1.6;margin-top:4px;}
+.si-prompt-btn{flex-shrink:0;border:1.5px solid var(--gray-200);background:var(--white);color:var(--gray-600);font-size:11px;font-weight:700;padding:6px 10px;border-radius:6px;cursor:pointer;font-family:inherit;transition:all 0.15s;white-space:nowrap;margin-top:2px;}
+.si-prompt-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.stage-row{display:flex;align-items:center;gap:10px;margin:22px 0 12px;padding-bottom:8px;border-bottom:1.5px solid var(--gray-100);}
+.stage-chip{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:0.8px;border-radius:6px;padding:5px 10px;white-space:nowrap;}
+.stage-01{background:var(--blue);color:#fff;}
+.stage-100{background:var(--green);color:#fff;}
+.stage-title{font-size:12.5px;font-weight:700;color:var(--gray-600);}
+.dict-btn{display:inline-block;margin-top:6px;border:1.5px solid var(--gray-200);background:var(--white);color:var(--gray-600);font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;cursor:pointer;font-family:inherit;transition:all 0.15s;white-space:nowrap;}
+.dict-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+@media(max-width:900px){.sidebar{display:none;}.main{margin-left:0;max-width:100vw;padding:20px;}.hero{padding:28px 24px;}}
+@media(max-width:640px){.setup-item{flex-wrap:wrap;}.wk-prog{display:none;}}
+</style>
+</head>
+<body>
+<header class="top-header">
+  <div class="header-logo"><div class="logo-box">FDE</div>FDE Academy</div>
+  <div class="header-sep"></div>
+  <div class="header-title">Zero → Forward Deployed Engineer · 26 Weeks</div>
+  <div class="header-badge">Claude Pro + Gemini Pro Edition · No Paid API</div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main" id="main"></main>
+</div>
+<script>
+const P=(t)=>t; // passthrough
+const COURSE={
+views:[
+{id:'overview',nav:'Course Overview',icon:'🏠',group:'Start Here'},
+{id:'toolkit',nav:'Your Toolkit',icon:'🧰',group:'Start Here'},
+{id:'setup',nav:'Day 1 Setup',icon:'🚀',group:'Start Here'},
+{id:'p1',nav:'The Builder’s Toolkit',num:1,weeks:'W1–3',group:'Phases'},
+{id:'p2',nav:'LLM Foundations',num:2,weeks:'W4–7',group:'Phases'},
+{id:'p3',nav:'Giving AI a Memory',num:3,weeks:'W8–11',group:'Phases'},
+{id:'integ',nav:'Integration Project',icon:'🔗',weeks:'W12',group:'Phases'},
+{id:'p4',nav:'Giving AI Hands',num:4,weeks:'W13–17',group:'Phases'},
+{id:'p5',nav:'The Pro Patterns',num:5,weeks:'W18–21',group:'Phases'},
+{id:'cap',nav:'Capstone: Atlas',icon:'🏆',weeks:'W22–26',group:'Phases'},
+{id:'quota',nav:'Quota Survival Guide',icon:'⚖️',group:'Reference'},
+{id:'blind',nav:'Blind Spot Analysis',icon:'🔍',group:'Reference'}
+]};
+
+const PHASES={
+p1:{eyebrow:'Phase 1 · Weeks 1–3',title:'The Builder’s Toolkit',desc:'Before you touch AI you need the workshop every engineer works in: the terminal, Git, GitHub, and your IDE. Unglamorous, and the single highest-leverage thing you will ever learn — everything after this depends on it.',
+dict:[
+['Terminal / CLI','Texting your computer instructions instead of clicking icons. ~15 commands, used forever. Looks scary; is not.'],
+['Shell','The dialect your terminal speaks (PowerShell / Git Bash on Windows, zsh on Mac).'],
+['Git','Undo button + time machine for files. Every commit is a photo of your whole project you can rewind to, forever.'],
+['Repository (repo)','One project folder Git is watching — the project plus its entire photo album.'],
+['Commit','One snapshot with a caption ("Added login page").'],
+['Branch','A parallel universe for experiments. Merge if it works, delete if it fails — the original is untouched.'],
+['GitHub','Google Drive for repos. Git = the tool on your laptop; GitHub = the website hosting and showing it off. Your portfolio lives here.'],
+['Push / Pull','Upload your snapshots to GitHub / download the latest from it.'],
+['IDE','A word processor for code, with autocomplete and built-in AI.'],
+['Antigravity','Google’s agent-first IDE — included with your Gemini Pro. AI agents plan, edit files, and run commands inside it. Your primary home.'],
+['Claude Code','A coding agent living in your terminal — included in your Claude Pro plan, no API key. In this phase it is your tutor, not your builder.'],
+['Markdown (.md)','Formatting text with symbols (# heading, **bold**). How engineers write docs. 20 minutes to learn.']],
+weeks:[
+{n:'W1',t:'Terminal Survival',s:'Learn to walk around your computer’s filing cabinet by voice command',tools:['Terminal','Claude web (tutor)','Gemini web (tutor)'],
+learn:['Master ~15 commands: cd, ls, mkdir, pwd, cat, cp, mv, rm — 30 minutes daily until muscle memory.','Understand paths: absolute vs. relative, and what "where am I?" means to a computer.','Set up a Claude Project called "My Terminal Tutor" so every session picks up where you left off.'],
+tasks:['Practice the 15 core commands for 30 min on 5 different days','Create, move, rename, and delete a folder tree entirely from the terminal','Write your first journal note about what confused you'],
+prompts:[{to:'Paste into Claude (web)',p:'Act as a patient terminal tutor for a total beginner on Windows using Git Bash. Teach me the 15 most essential commands ONE at a time: explain it with a real-world analogy, give me a tiny exercise, wait for my answer, then quiz me on the previous ones before moving on. Start with pwd.'},{to:'Paste into Gemini (web)',p:'Give me a 10-question practical quiz on basic terminal commands (cd, ls, mkdir, pwd, cat, cp, mv, rm). Present one question at a time, grade my answer, and explain mistakes with analogies a Product Manager would get.'}]},
+{n:'W2',t:'Git as a Solo Time Machine',s:'The commit loop until it’s boring: init → add → commit → log → branch',tools:['Git','Terminal'],
+learn:['The core loop: git init (start watching) → git add (frame the photo) → git commit -m (take it).','Reading history with git log, rewinding with checkout, and why commits are fearless-making.','Branches as parallel universes: create, switch, merge, delete.'],
+tasks:['Run the full add/commit loop 20+ times on a practice folder','Create a branch, change something, merge it back','Deliberately break something, then rewind to a previous commit'],
+prompts:[{to:'Paste into Claude (web)',p:'Explain Git to me as if it were a time machine and photo album for my files. I know zero engineering. Cover: init, add, commit, log, branch, merge. Then design 5 hands-on drills I can run in a practice folder, one per day, each under 20 minutes.'},{to:'Paste into Gemini (web)',p:'I am learning Git basics. Describe 3 realistic beginner disasters (lost work, wrong branch, bad commit) and walk me through recovering from each one, step by step, with the exact commands.'}]},
+{n:'W3',t:'GitHub + Antigravity + Meet Claude Code',s:'Your portfolio goes live and your IDE becomes home',tools:['GitHub','Antigravity','Claude Code'],
+learn:['Connect GitHub: clone, push, pull. Your repos become your public portfolio from day one.','Set up Antigravity: file tree, editor, terminal panel, agent panel — realise the Week-1 terminal lives inside your IDE.','Install Claude Code (sign in with your Claude Pro account — no API key). House rule for Phases 1–2: it may explain and review, but YOU type the commands.'],
+tasks:['Push your first repo to GitHub','Recreate your Week-2 practice flow inside Antigravity’s built-in terminal','Ask Claude Code to review your repo and critique your commit messages'],
+prompts:[{to:'Paste into Claude Code (terminal)',p:'Review this repository as a mentor, not a builder. Critique my commit messages, README, and folder structure. Do NOT change anything — give me a prioritized list of improvements and explain why each matters, in plain English.'},{to:'Paste into Gemini (web)',p:'Explain what makes a great GitHub README for a learning-journey repository. Show me a template with sections, then critique it from a hiring manager’s perspective.'}]}],
+project:{t:'Mini-Project 1: The Public Learning Journal',s:'Your portfolio starts on Day 1',d:'Create a GitHub repo called ai-engineering-journey. Write a Markdown journal entry after every session, committed with meaningful messages. Recommended: write it in Obsidian (free, obsidian.md) — its vault is just Markdown files in a folder, so your vault IS the Git repo: beautiful editing + backlinks from Obsidian, history + publishing from Git. Create a branch to experiment with a fancier README, then merge it. At the end of Week 3, have Claude Code review the repo and record what you learned from its feedback.',done:'Public repo · 10+ commits · 1+ merged branch · README a stranger understands.'}},
+
+p2:{eyebrow:'Phase 2 · Weeks 4–7',title:'LLM Foundations',desc:'Meet the AI itself — first as a power user of your two subscriptions, then through code via the free Gemini API key, then running models entirely on your own laptop with Ollama. Zero cost beyond what you already pay.',
+dict:[
+['LLM','The AI brain (Claude, Gemini, Llama). A brilliantly well-read intern with no memory between conversations.'],
+['Token','The bite-sized chunks models read text in (~¾ of a word). The currency of AI: quotas and context limits are measured in tokens.'],
+['Context Window','The model’s whiteboard — big but finite. When it fills, old stuff falls off.'],
+['Context Engineering','THE discipline of 2026 (it replaced "prompt engineering"). Deciding what goes ON the whiteboard — instructions, documents, tool results — and what stays off. Every later phase is secretly a context engineering course.'],
+['Prompt / System Prompt','Your message / the standing job description given before the conversation starts.'],
+['API','How programs talk to programs. A restaurant menu: your code orders, the model’s kitchen cooks, a waiter delivers. Chat subscriptions are for humans; APIs are for code — hence the free Gemini key.'],
+['API Key','ID badge + meter for an API. Yours is free-tier (the meter counts requests, not rupees). Still never push it to GitHub.'],
+['Rate Limit / Quota','How often you may knock on the API’s door (Groq free tier: ~30 requests/min, ~14,400/day). Handling limits gracefully is a real production skill.'],
+['Groq','A company whose custom chips serve open models (Llama 3.3 70B) at the fastest speed of any hosted API — with a genuinely free tier, no card. Your programmatic cloud brain. (Groq the chip company, NOT Grok the xAI chatbot.)'],
+['Temperature','Creativity dial. 0 = factual, 1 = loose.'],
+['Open vs. Closed Models','Closed (Claude, Gemini): rented brilliance. Open-weight (Llama, Qwen): downloadable brains you run yourself — free, private, less capable.'],
+['Ollama','Runs open-weight models on your laptop, free and offline — and exposes a LOCAL API your Python code calls exactly like a cloud API. Your unlimited practice room.'],
+['Python','The language of AI engineering. Goal: read it, steer it, debug it — not memorize it.']],
+weeks:[
+{n:'W4',t:'Power-User Prompting + Python Survival Kit',s:'Squeeze your subscriptions before you write a line of code',tools:['Claude web','Gemini web','Antigravity'],
+learn:['System prompts, few-shot examples, chain-of-thought — run the SAME prompts through Claude and Gemini and start a "model personality notes" file. Cross-model judgment is an FDE skill.','Claude Projects and Gemini Gems: reusable tutors — experience system-prompting as a product before you code it.','Python basics inside Antigravity with its agent explaining every line: variables, loops, functions, reading/writing files.'],
+tasks:['Run 10 identical prompts through Claude and Gemini; log the differences','Build a "Python Tutor" Gem or Project with a teaching system prompt','Write and run 5 tiny Python scripts (with AI help, but read every line)'],
+prompts:[{to:'Paste into Claude (web) — save as a Project',p:'You are my Python tutor. I am a Product Manager who knows databases and logic but has never coded. Teach me Python in 20-minute lessons: variables, loops, functions, file handling. Each lesson: one analogy, one tiny program I type myself, one debugging challenge where you show me broken code and I find the bug.'},{to:'Paste into Gemini (web)',p:'Explain system prompts, few-shot prompting, and chain-of-thought to a PM in plain English with one business example each. Then give me an exercise: a bad prompt to improve, and grade my rewrite.'}]},
+{n:'W5',t:'Your First Programmatic Calls',s:'The free Groq API key — code talks to a model for the first time',tools:['Groq (free key)','Python','Antigravity'],
+learn:['Get a free key at console.groq.com (no credit card). Write a Python script: send a prompt to Llama 3.3 70B on Groq, print the reply — and marvel at the speed.','Add a system prompt, conversation history (feel the "no memory" truth — you resend everything each turn), and temperature.','Store the key in a .env file and .gitignore it BEFORE your first commit. Hit the 30 req/min limit on purpose; write your first retry-with-wait loop.'],
+tasks:['Get your free Groq key and make your first successful API call','Build a script with system prompt + history + temperature flags','Trigger a rate-limit error deliberately, then handle it gracefully'],
+prompts:[{to:'Paste into Claude Code (terminal)',p:'Walk me through writing a Python script that calls the Groq API (groq library, llama-3.3-70b-versatile model) step by step. I want to TYPE the code myself while you explain each line like I’m a smart beginner. Cover: loading the key from .env, sending a message, printing the response, and a retry loop for rate limits.'},{to:'Paste into Gemini (web)',p:'Explain what a .env file is, why API keys must never be committed to Git, and what happens when keys leak on GitHub. Then show me exactly how .gitignore protects me.'}]},
+{n:'W6',t:'Local LLMs with Ollama',s:'A mini-brain on your own laptop — free, private, unlimited',tools:['Ollama','Python'],
+learn:['Install Ollama, pull llama3.2 (~2GB), chat with it in your terminal.','The payoff: point your Week-5 script at Ollama’s local API instead of Gemini. Same code shape, different brain — cloud vs. local becomes visceral.','When local wins (privacy, unlimited practice, offline) vs. when cloud wins (capability).'],
+tasks:['Install Ollama and chat with llama3.2 in the terminal','Modify your Week-5 script to target the local model','Note 3 tasks where the local model clearly loses to Gemini Flash'],
+prompts:[{to:'Paste into Claude (web)',p:'Explain open-weight vs. closed models like I’m choosing between owning a car and using taxis. Cover capability, privacy, cost, and when an enterprise would insist on local models. Keep it under 400 words, then quiz me.'},{to:'Paste into Claude Code (terminal)',p:'Help me refactor my Gemini chat script so the model backend (Gemini Flash vs. local Ollama) is switchable with one variable. Explain the refactor before touching anything, and let me approve each change.'}]},
+{n:'W7',t:'Streaming, Tokens & Structured Output',s:'The unglamorous glue that makes AI usable inside software',tools:['Gemini Flash','Ollama','Python'],
+learn:['Streaming responses word-by-word (the ChatGPT typing effect) — and why users perceive it as faster.','Counting tokens and estimating quota use per conversation.','JSON mode: forcing machine-readable replies. Programs can’t parse "Sure! Here’s what I found…" — this becomes critical in Phase 4.'],
+tasks:['Add streaming to your chatbot script','Print token counts per exchange and a running daily total','Get the model to reliably return valid JSON for a product-catalog task'],
+prompts:[{to:'Paste into Gemini (web)',p:'Explain tokens to a PM: what they are, why "hamburger" is 3 of them, how context windows and rate limits are measured in them, and 5 practical tricks to use fewer. End with a 5-question quiz.'},{to:'Paste into Claude Code (terminal)',p:'Teach me to make my Python chatbot request strict JSON output from Gemini Flash and validate it. Show me what happens with malformed JSON and how to retry. I type, you explain.'}]}],
+project:{t:'Mini-Project 2: Personality Chatbot + 3-Way Model Showdown',s:'Your first FDE judgment call, made with evidence',d:'A terminal chatbot in Python: configurable system prompt, conversation memory, streaming output, and a /switch command flipping between Gemini Flash (free API) and Llama (Ollama, local). Then run 10 identical test prompts through THREE brains — Gemini Flash, local Llama, and Claude via the web app — and write a comparison: quality, speed, cost, privacy, personality.',done:'On GitHub with README, .env.example, and your written 3-way showdown analysis.'}},
+
+p3:{eyebrow:'Phase 3 · Weeks 8–11',title:'Giving AI a Memory',desc:'LLMs know the internet but nothing about YOUR documents. RAG fixes that — and it is, commercially, the most in-demand enterprise AI skill. Your entire pipeline runs locally and free: Ollama embeddings + Chroma, with Gemini Flash as the answering brain.',
+dict:[
+['Embedding','Text converted into GPS coordinates for MEANING. "Puppy" and "dog" land near each other; "puppy" and "spreadsheet" are continents apart. Meaning becomes math.'],
+['Vector','That list of numbers — one point on the map of meaning.'],
+['Vector Database (Chroma)','Built to answer "what are the 5 nearest points to this one?" insanely fast. Chroma is free and runs on your laptop.'],
+['Chunking','Slicing documents into bite-sized pieces before embedding. Size, cut-points, overlap — a genuine craft.'],
+['RAG','Retrieval-Augmented Generation: retrieve the most relevant chunks, paste them into the prompt, say "answer using ONLY this." An open-book exam instead of closed-book.'],
+['Hallucination','Confident making-things-up. RAG is the #1 treatment.'],
+['Semantic Search','Search by meaning: "how do I get my money back" finds the Refund Policy.'],
+['Hybrid Search','Semantic + keyword search (BM25) combined. Pure meaning-search fails on exact strings — product codes, names, error IDs. Real enterprise RAG uses both.'],
+['Re-ranking','Retrieve 25 candidates fast, keep the best 5 after a smarter pass.']],
+weeks:[
+{n:'W8',t:'Embeddings Hands-On',s:'Watch meaning become math — the exercise that makes the whole phase click',tools:['Ollama (nomic-embed-text)','Python'],
+learn:['Pull nomic-embed-text in Ollama — free, unlimited, local embeddings.','Embed sentence pairs and compute similarity: SEE that "the cat sat on the mat" and "a feline rested on the rug" score ~0.9 while unrelated pairs score ~0.1.','Build intuition: what kinds of "similar" does the map capture, and what does it miss?'],
+tasks:['Generate embeddings for 20 sentences locally','Compute and rank pairwise similarities','Find one surprising pair the model thinks is similar — and reason about why'],
+prompts:[{to:'Paste into Claude (web)',p:'Explain embeddings with the "GPS coordinates for ideas" analogy in depth. Why do lists of numbers capture meaning? What is cosine similarity, in plain English? Give me 3 thought experiments to test my understanding.'},{to:'Paste into Claude Code (terminal)',p:'Guide me through a Python script using Ollama’s nomic-embed-text to embed 20 sentences and print a ranked similarity table. I type every line; you explain what each part does.'}]},
+{n:'W9',t:'Vector Databases with Chroma',s:'A database that searches by meaning',tools:['Chroma','Python'],
+learn:['Install Chroma (one pip command). Load 50 text snippets, query by meaning, inspect results.','Collections, metadata filtering ("only search HR docs"), persistence to disk.','Connect your DB instincts: how is this like/unlike the indexes you already know?'],
+tasks:['Load 50 snippets into a persistent Chroma collection','Run 10 semantic queries and inspect the misses, not just the hits','Add metadata and re-run queries with filters'],
+prompts:[{to:'Paste into Gemini (web)',p:'I know relational databases well. Explain vector databases by comparison: what replaces tables, indexes, and WHERE clauses? When would an enterprise use both together? Plain English, then quiz me.'},{to:'Paste into Claude Code (terminal)',p:'Walk me through building a small Chroma project: create a persistent collection, add 50 documents with metadata, query with and without filters. Explain each API call before I run it.'}]},
+{n:'W10',t:'The Full RAG Pipeline — By Hand',s:'Plain Python, no frameworks: understand every gear',tools:['Chroma','Ollama','Gemini Flash'],
+learn:['The whole chain: document → chunk → embed → store → question → embed question → retrieve top chunks → stuff into prompt → cited answer.','Prompt design for RAG: "answer ONLY from this context; say I don’t know otherwise."','This is context engineering in its purest form: deciding what earns a spot on the whiteboard.'],
+tasks:['Build ingest.py (chunk + embed + store) for a folder of text files','Build ask.py that retrieves and answers with citations via Gemini Flash','Break it on purpose: ask a question the docs can’t answer and verify it declines'],
+prompts:[{to:'Paste into Claude (web)',p:'Draw me a step-by-step mental model of a RAG pipeline as an "open-book exam" — from document ingestion to cited answer. At each step, tell me the 2 most common beginner mistakes and how to spot them.'},{to:'Paste into Claude Code (terminal)',p:'Pair with me on a from-scratch RAG pipeline in plain Python (no frameworks): chunking with overlap, Ollama embeddings, Chroma storage, retrieval, and a Gemini Flash answer step with citations. I write, you review each function.'}]},
+{n:'W11',t:'RAG Quality: Evals, Hybrid Search & Honesty',s:'Why RAG fails and how professionals fix it',tools:['Chroma','rank-bm25','Gemini Flash'],
+learn:['Failure modes: bad chunks, wrong retrieval counts, answers needing 3 docs at once.','Fixes: chunk overlap, metadata filters, RE-RANKING, and HYBRID SEARCH (add keyword BM25 alongside vectors — enterprises always ask).','Your first eval set: 20 questions with known answers, scored automatically. 1,500 free Gemini requests/day is plenty.'],
+tasks:['Add BM25 keyword search and merge results with vector search','Build a 20-question eval set and score your pipeline before/after fixes','Tune chunk size and top-k, measuring (not vibing) the difference'],
+prompts:[{to:'Paste into Gemini (web)',p:'Explain hybrid search (BM25 + vector) in plain English and why pure semantic search fails on product codes and exact names. Then explain re-ranking with a fishing-net analogy. Quiz me on when to use each fix.'},{to:'Paste into Claude (web)',p:'Help me design a 20-question evaluation set for a RAG system over [my document type]. Mix easy lookups, multi-chunk questions, and trap questions the docs cannot answer. For each, define what a correct answer must contain.'}]}],
+project:{t:'Mini-Project 3: Chat With Your PDFs',s:'Real documents, real citations, honest "I don’t know"',d:'A terminal tool: drop PDFs in a folder → python ingest.py chunks, embeds (locally), and stores them → python chat.py answers questions with page-number citations via Gemini Flash. Use real documents — old product specs, a rental contract, an insurance policy.',done:'Correct cited answers · declines out-of-scope questions · on GitHub with stranger-proof setup instructions.'}},
+
+integ:{eyebrow:'Integration Project · Week 12',title:'The Product Docs Copilot',desc:'The mid-point boss fight: combine Phases 1–3 into your first real PRODUCT, not script. This is also the week Claude Code graduates from tutor to pair-builder — let it scaffold the UI while you own the RAG logic you built by hand.',
+dict:[['Streamlit','A Python library that turns scripts into web apps in ~30 lines. Your first taste of shipping something clickable.']],
+weeks:[
+{n:'W12',t:'Build Week: Docs Copilot',s:'One repo that proves terminal, Git, Python, RAG, and product thinking',tools:['Streamlit','Chroma','Ollama','Gemini Flash','Claude Code'],
+learn:['Ingestion pipeline for a real product’s documentation (pick any public docs — or docs from your own PM life).','A real web UI: chat interface, streaming answers, expandable "sources" panel showing retrieved chunks.','Model toggle (Gemini Flash cloud vs. Ollama local) reusing Phase-2 work; honesty guardrail refusing to answer beyond the docs.','A Design Decisions section in the README, written like a PM spec: chunk size, retrieval count, model choice — and WHY.'],
+tasks:['Ship the Streamlit UI with streaming + sources panel','Wire the model toggle and honesty guardrail','Write the Design Decisions doc + architecture diagram (hand-drawn is fine)','Push to GitHub with a screenshot in the README'],
+prompts:[{to:'Paste into Claude Code (terminal)',p:'You are my pair-builder this week. Scaffold a Streamlit chat UI around my existing RAG functions (I’ll show you ingest.py and ask.py). Plan first, show me the plan, build in small diffs I review one at a time. I keep ownership of the RAG logic.'},{to:'Paste into Gemini (web)',p:'Critique my "Design Decisions" doc for a RAG app as if you were a skeptical enterprise client: chunking size, top-k retrieval, model choice, honesty guardrail. What questions would you grill me on?'}]}],
+project:{t:'Deliverable: Product Docs Copilot',s:'A portfolio piece most "AI enthusiasts" cannot produce',d:'One repo demonstrating terminal fluency, Git, Python, local + cloud models, embeddings, vector DBs, RAG, a web UI, and PM-grade documentation. This is what you show people from now on.',done:'Clickable app · sources panel · model toggle · honest refusals · README with screenshot, diagram, and design decisions.'}},
+
+p4:{eyebrow:'Phase 4 · Weeks 13–17',title:'Giving AI Hands',desc:'So far your AI can talk. Now it learns to ACT — search, query databases, chain steps toward a goal. Built on Gemini Flash free tier + Ollama (both tool-call capable). Develop cheap on Ollama, run smart on Flash: that split IS production economics.',
+dict:[
+['Agent','An LLM in a loop with tools and a goal: think → act → observe → repeat. A chatbot talks; an agent does.'],
+['Tool-Calling','You hand the model a menu of actions. It REQUESTS a call; YOUR code executes it and feeds the result back. AI = brain, your code = hands.'],
+['Structured Output / JSON','Machine-readable replies — the glue of agent systems.'],
+['ReAct Loop','Reason → Act → observe → reason again. You will build it by hand.'],
+['Orchestration (LangGraph)','Traffic control around agents: what runs when, what happens on failure. Model-agnostic — runs happily on Gemini Flash and Ollama.'],
+['Guardrails','Budget caps, permission gates, filters. Agents without them are interns with your credit card.'],
+['Evals','Automated tests for AI behavior, often with another LLM as judge. The most underrated FDE skill: clients trust measured accuracy, not demos.'],
+['HITL (Human-in-the-Loop)','Pause points for human approval before irreversible actions.'],
+['Prompt Injection','Malicious instructions hidden in content your agent READS. Defense: treat everything read as data, never commands; gate dangerous actions behind HITL.']],
+weeks:[
+{n:'W13',t:'Tool Calling from Scratch',s:'The request → execute → return heartbeat of every agent',tools:['Gemini Flash','Ollama','Python'],
+learn:['Give the model a calculator tool and a weather tool; implement the full loop by hand.','Rebuild the same thing on Ollama (llama3.1+) to prove the pattern is universal.','Do it manually once and frameworks will never be magic to you.'],
+tasks:['Hand-roll the tool-call loop on Gemini Flash','Port it to a local Ollama model','Log every request/response pair and read them'],
+prompts:[{to:'Paste into Claude (web)',p:'Explain LLM tool-calling with the "brain and hands" analogy: the model only REQUESTS actions, my code executes them. Walk through one full request→execute→return cycle for a weather tool, message by message, showing exactly what JSON travels each way.'},{to:'Paste into Claude Code (terminal)',p:'Coach me through hand-rolling a tool-calling loop in Python with Gemini Flash: define 2 tools, parse the model’s tool request, execute, return the result, get the final answer. I type everything; you review.'}]},
+{n:'W14',t:'The Agent Loop',s:'Multi-step reasoning with brakes',tools:['Ollama (dev)','Gemini Flash (final)'],
+learn:['A hand-rolled ReAct agent chaining tools for multi-step questions ("weather in the city where our biggest customer is HQ’d" = DB lookup, THEN weather).','Guardrails: max steps, required final-answer format.','Quota strategy: debug loops on Ollama (unlimited), final runs on Flash — the dev-cheap/run-smart split real teams use.'],
+tasks:['Build the ReAct loop with visible step-by-step logging','Add a max-step budget and a mandatory final-answer format','Give it a question requiring 3 chained tool calls'],
+prompts:[{to:'Paste into Gemini (web)',p:'Explain the ReAct agent pattern (Reason→Act→Observe) with a contractor analogy. Then trace how an agent would answer "What’s the weather where our biggest customer is headquartered?" step by step, naming which tool fires at each step and why.'},{to:'Paste into Claude Code (terminal)',p:'Review my hand-rolled ReAct agent loop. Look for: infinite-loop risks, missing max-step guard, brittle parsing of tool requests, and unclear final-answer contract. Explain every issue like a mentor, with the minimal fix.'}]},
+{n:'W15',t:'Real Tools + Structured Outputs',s:'Your database background becomes a superpower',tools:['SQLite','Web search','Python'],
+learn:['Wire genuinely useful tools: web search, file read/write, SQLite queries.','Everything speaks strict JSON — programs talking to programs.','Design the tool menu like a PM designs an API: names and descriptions ARE the prompt.'],
+tasks:['Add a SQLite query tool over a realistic schema you design','Add file read/write tools with a safe-directory guard','Make one tool description deliberately vague, watch the agent misuse it, then fix it'],
+prompts:[{to:'Paste into Claude (web)',p:'I’m designing tool definitions for an agent (names, descriptions, parameters). Explain why tool descriptions are really prompts in disguise, show 3 examples of bad vs. good tool descriptions, and give me a checklist for writing ones the model won’t misuse.'},{to:'Paste into Claude Code (terminal)',p:'Help me build a SQLite tool for my agent: a products/orders/customers schema, seed data, and a query tool that only allows SELECT. Explain the injection risks of letting an LLM write SQL and how to sandbox it.'}]},
+{n:'W16',t:'Orchestration with LangGraph',s:'Manual transmission first — now the automatic',tools:['LangGraph','Gemini Flash','Ollama'],
+learn:['Rebuild your Week-14 agent in LangGraph. Feel what the framework saves (state, retries, streaming) and what it hides.','Graphs of steps: nodes, edges, conditional routing — orchestration as flowcharts.','FDE rule: understand the machinery before trusting the abstraction.'],
+tasks:['Port your agent to LangGraph','Add a conditional edge (route easy questions past the tools)','Write a journal entry: what did the framework hide from you?'],
+prompts:[{to:'Paste into Gemini (web)',p:'Explain what agent orchestration frameworks (like LangGraph) actually do for you versus a hand-rolled loop: state management, retries, streaming, branching. Use a traffic-control analogy. When is a framework overkill?'},{to:'Paste into Claude Code (terminal)',p:'Guide me through porting my hand-rolled ReAct agent to LangGraph, mapping each part of my loop to a LangGraph concept (node, edge, state). Small steps, I approve each diff, and quiz me on the mapping at the end.'}]},
+{n:'W17',t:'Evals + Safety: Attack Your Own Agent',s:'Prove it works with numbers; then hack it and fix it',tools:['Gemini Flash (judge)','Python'],
+learn:['A 25-case eval suite with an LLM-as-judge scorer — rate-limit-aware (pauses for the 10 req/min free tier), which is itself a resume-worthy detail.','Prompt-inject your own agent via a poisoned file; watch it obey the hidden instruction.','Defend: untrusted-content handling + HITL gates before dangerous actions.'],
+tasks:['Build the 25-case eval suite with judge scoring','Successfully prompt-inject your own agent, then patch it','Add a HITL confirmation gate before any file write'],
+prompts:[{to:'Paste into Claude (web)',p:'Teach me LLM-as-judge evaluation: how to write a judging rubric, common judge biases, and how to sanity-check the judge itself. Then help me design a 25-case eval set for a research agent: easy, multi-step, and adversarial cases.'},{to:'Paste into Gemini (web)',p:'Explain prompt injection with 3 realistic enterprise scenarios (poisoned webpage, malicious email, booby-trapped document). For each: what the attack looks like, why the agent obeys, and the layered defenses. Plain English.'}]}],
+project:{t:'Mini-Project 4: The Autonomous Research Analyst',s:'An agent that plans, searches, cross-checks, and writes cited reports',d:'Takes "Compare the pricing strategies of Notion, Coda, and Airtable" and autonomously plans sub-questions → searches → reads sources → cross-checks → writes a cited Markdown report to a file. Max-step guardrails, live step logging (watch it think), eval suite over 10 tasks.',done:'Reliable cited reports · evals pass >80% · README documents failure modes honestly (FDEs who document limitations get trusted; those who oversell get fired).'}},
+
+p5:{eyebrow:'Phase 5 · Weeks 18–21',title:'The Pro Patterns',desc:'Your subscriptions’ home turf: MCP, Skills, coding agents, and Beads all run on Claude Pro and Gemini Pro with zero API. You have THREE MCP clients — Claude Desktop, Claude Code, and Antigravity — more than most working engineers.',
+dict:[
+['MCP (Model Context Protocol)','"USB-C for AI." One open standard connecting any AI app to any tool. Created by Anthropic, donated to the Linux Foundation (Dec 2025), backed by Anthropic, OpenAI, Google, and Microsoft.'],
+['MCP Server','The adapter for one system (a Postgres MCP server exposes your DB as tools). Building these for client systems is arguably THE FDE job description.'],
+['MCP Client / Host','The AI-side plug: Claude Desktop, Claude Code, Antigravity — you own all three.'],
+['Skills','Packaged folders of instructions + scripts teaching an agent a repeatable procedure. An industry standard now. Connectors = access; Skills = know-how. Writing a great Skill is writing a great SOP — pure PM muscle.'],
+['Multi-Agent System','Orchestrator + specialists (researcher, writer, critic). Teams beat one exhausted generalist — but coordination costs are real.'],
+['Sub-agents','The dominant 2026 pattern: a lead agent spawns helpers with FRESH context windows to keep its own whiteboard clean.'],
+['Beads','Git-backed task memory for coding agents (by Steve Yegge, 650k+ downloads): work stored as a graph of small issues inside your repo, so agents resume across sessions with zero re-explaining. Solves the "50 First Dates" amnesia problem. A Jira that lives in Git, built for AI workers.'],
+['Ponytail','A popular open-source Skill that makes your coding agent behave like "the laziest senior dev in the room": stop, think, write the MINIMUM code that solves the problem (~54% less code in measured sessions). Beads = memory; Ponytail = discipline.'],
+['Obsidian (as agent memory)','The free Markdown knowledge app from your Week-1 journal — the same "plain Markdown files in Git" pattern works as AGENT memory: decision notes and project context both you and your agents read.'],
+['CLAUDE.md','A project-memory file Claude Code reads on every session — context engineering in practice.'],
+['Computer-Use / Browser Agents','Agents that see screens and click. In production now (e.g., Claude in Chrome). You’ll taste, not master.']],
+weeks:[
+{n:'W18',t:'MCP as a User',s:'Feel the plug-and-play moment — twice',tools:['Claude Desktop','Antigravity'],
+learn:['Connect Claude Desktop to existing MCP servers: filesystem, GitHub, a SQLite server.','Connect the SAME servers to Antigravity — one server, two clients, and the USB-C analogy clicks physically.','Protocol basics: tools, resources, prompts.'],
+tasks:['Configure 3 MCP servers in Claude Desktop and use each','Connect one of them to Antigravity too','Journal: what did the protocol standardize, exactly?'],
+prompts:[{to:'Paste into Claude (web)',p:'Explain MCP (Model Context Protocol) with the USB-C analogy in depth: what problem existed before it, what a server vs. client is, and what "tools, resources, prompts" mean. Then quiz me with 5 scenario questions ("company X wants Y — what do they build?").'},{to:'Paste into Claude Desktop',p:'I’ve connected you to a filesystem MCP server. Demonstrate what you can now do that you couldn’t before, then explain (in plain English) what happened technically on each tool call you just made.'}]},
+{n:'W19',t:'MCP as a Builder',s:'The resume line: "built custom MCP servers consumed by multiple AI clients"',tools:['Python','mcp library','SQLite'],
+learn:['Build your own Python MCP server exposing 3–4 tools over a SQLite product database (list_orders, customer_lookup, revenue_summary).','Plug it into Claude Desktop and watch Claude use YOUR tools; then plug into Antigravity and watch Gemini use them too.','Tool design revisited: your Week-15 lessons apply directly.'],
+tasks:['Design a realistic mock-company schema (you’re a PM — make it good)','Build and register the MCP server with 3–4 tools','Demo the same server in two different clients'],
+prompts:[{to:'Paste into Claude Code (terminal)',p:'Pair with me to build a Python MCP server over a SQLite database (orders, customers, tickets). Plan the tool surface first — names, descriptions, parameters — and challenge my design like a senior engineer before we write code. Then build it step by step.'},{to:'Paste into Gemini (web)',p:'I built an MCP server exposing customer/order lookup tools. Interview me like a hiring manager: 8 questions testing whether I really understand MCP architecture, tool design, and security concerns. Grade my answers.'}]},
+{n:'W20',t:'Claude Code Deep-Dive: Skills, Beads, Ponytail & Memory',s:'The coding agent becomes your primary builder — with memory and discipline',tools:['Claude Code','Beads','Ponytail','Obsidian','Claude in Chrome (taste)'],
+learn:['CLAUDE.md project-memory files: context engineering in daily practice.','Write your own SKILL (half-day): e.g., "produce our weekly status report in this exact format" — install, invoke, iterate. The cheapest "I built reusable AI capability" portfolio line that exists.','Install Beads in a repo: messy feature plan → beads → agent picks ready work → files discovered tasks → resume tomorrow with zero re-explaining.','Install Ponytail (the "lazy senior dev" Skill) and build one feature with it and one without — compare how much less code the disciplined agent writes.','Set up an Obsidian-style project vault: plain-Markdown decision notes in the repo that both you and your agents read — your Week-1 journal pattern, now serving machines.','2–3 hour browser-agent play session so you can speak to computer-use in interviews.'],
+tasks:['Write a CLAUDE.md for your Docs Copilot repo','Author and test one custom Skill','Run a two-session Beads workflow and compare against a TODO.md','Run the Ponytail vs. no-Ponytail comparison and journal the difference'],
+prompts:[{to:'Paste into Claude Code (terminal)',p:'Help me write a great CLAUDE.md for this repository: what context you actually need each session (architecture, conventions, commands, gotchas) versus noise. Draft it, then explain each section’s job in one line.'},{to:'Paste into Claude Code (terminal)',p:'I want to author my first Skill: a repeatable procedure that formats a weekly status report from bullet notes (sections, tone, length rules). Walk me through the skill folder structure, help me write the instructions, then test it on sample notes and iterate.'}]},
+{n:'W21',t:'Multi-Agent Systems',s:'When teams of AIs beat one exhausted generalist — and when they don’t',tools:['LangGraph','Ollama','Gemini Flash'],
+learn:['Orchestrator + specialists pipeline: researcher → writer → critic → editor.','Handoff patterns and the sub-agent insight: fresh context windows keep the lead agent’s whiteboard clean.','Why more agents ≠ better: coordination costs are real; one good agent with good tools often beats a committee.'],
+tasks:['Build the 3-role pipeline in LangGraph','Measure it against your single Week-17 agent on the same tasks','Write up when the committee won and when it lost'],
+prompts:[{to:'Paste into Claude (web)',p:'Explain multi-agent design with a company-org analogy: orchestrator as PM, specialists as ICs. Cover handoffs, shared state, fresh-context sub-agents, and coordination costs. Then give me 5 scenarios and ask me: one agent or many? Grade my reasoning.'},{to:'Paste into Gemini (web)',p:'My researcher→writer→critic agent pipeline produces worse output than my single agent on short tasks. Give me a diagnostic checklist: where do multi-agent systems typically lose (handoff loss, context duplication, judge drift), and how do I measure each?'}]}],
+project:{t:'Mini-Project 5: The Connected Company Assistant',s:'Agents collaborating through YOUR MCP server',d:'An MCP server over a mock company DB (design the schema yourself). A multi-agent system on top: orchestrator routes to a Data Analyst agent (queries via your MCP server) and a Report Writer agent (exec summaries). Entire build managed with Claude Code + Beads + your custom Skill — and the README says so, because HOW you built it is part of the portfolio.',done:'"Which segment had the most tickets last quarter? Draft an email to the head of CS" flows through your own MCP server — with a HITL gate before any send.'}},
+
+cap:{eyebrow:'Capstone · Weeks 22–26',title:'"Atlas" — Enterprise Ops Copilot',desc:'The portfolio centerpiece: a production-grade system mirroring exactly what FDEs deploy at real clients. Five weeks, treated like a real engagement — you are both the FDE and the client. Stack cost: ₹0 beyond your subscriptions.',
+dict:[
+['Production-Grade','Works when you’re not watching: handles bad input, logs errors, protects keys, respects quotas, and a stranger can set it up from the README.'],
+['Deployment','Moving the app off your laptop to a URL. Streamlit Community Cloud or Hugging Face Spaces — both free; your Gemini key goes in their secrets manager, never in code.'],
+['Docker (light)','A shipping container for software — runs identically anywhere. Recipe-follower level only.'],
+['Observability (Langfuse)','Flight recorder: every prompt, tool call, token count, latency — traced and searchable. Free tier works with Gemini and Ollama.'],
+['Quota Management','Your version of "cost management": routing work between Ollama, Gemini Flash, and your subscriptions. The same discipline enterprises apply to dollars.'],
+['CI (GitHub Actions)','A robot that runs your evals on every push. Free for public repos.']],
+weeks:[
+{n:'W22',t:'Spec, Data & Ingestion',s:'Write the spec like the PM you are',tools:['Claude Code + Beads','Chroma'],
+learn:['Invent a realistic mid-size company (e-commerce, SaaS, logistics). Write a real spec: users, jobs-to-be-done, success metrics.','Build the knowledge base: policies, product specs, runbooks → hybrid RAG in Chroma with metadata and citations.','Set up the Beads graph for the whole 5-week build.'],
+tasks:['Ship the spec doc + architecture diagram','Ingest 20+ realistic documents with hybrid search','Seed the Beads backlog for all 5 weeks'],
+prompts:[{to:'Paste into Claude (web)',p:'Act as my skeptical enterprise client. I’ll paste my capstone spec for an AI ops copilot. Grill me: unclear success metrics, missing edge cases, unrealistic scope, security questions. Make me defend every decision.'},{to:'Paste into Claude Code (terminal)',p:'Read my capstone spec, then help me decompose it into a Beads issue graph: small issues, clear dependencies, ready-work identified. Challenge any issue that’s too big to finish in one session.'}]},
+{n:'W23',t:'MCP Server + Router Agent',s:'Live data meets documents',tools:['MCP','LangGraph','Gemini Flash'],
+learn:['The live-data MCP server: orders/customers/tickets DB as tools.','The agentic router: per question, decide — docs lookup (RAG), live data (MCP tools), or multi-step plans combining both.','Ollama fallback so the demo works even when the daily free quota is spent — resilience as a feature.'],
+tasks:['Ship the MCP server with 4+ tools','Build the router with visible routing decisions','Test 15 questions spanning docs-only, data-only, and combined'],
+prompts:[{to:'Paste into Claude Code (terminal)',p:'Design review: my router agent decides between RAG lookup, MCP data tools, or a combined plan. Challenge my routing logic with edge cases (ambiguous questions, questions needing both sources, questions needing neither) before we implement.'},{to:'Paste into Gemini (web)',p:'Explain graceful degradation for AI apps: what should my copilot do when the cloud model quota is exhausted mid-demo? Design a fallback ladder (cloud → local → cached → honest error) and the UX copy for each state.'}]},
+{n:'W24',t:'Actions, HITL & Guardrails',s:'Autonomy with brakes — your PM unfair advantage',tools:['Python','Streamlit'],
+learn:['Action tools: draft emails, create tickets, update records — every WRITE gated behind human approval.','Design the approval UX like a product feature, not an afterthought.','Prompt-injection defenses from Week 17, applied for real.'],
+tasks:['Ship 3 action tools, all behind HITL gates','Red-team your own system with poisoned documents','Write the security section of your docs'],
+prompts:[{to:'Paste into Claude (web)',p:'Help me design human-in-the-loop approval UX for an ops copilot’s write actions (send email, create ticket, update record). What must the human SEE to approve safely? Draft the approval card layout and the failure states.'},{to:'Paste into Claude Code (terminal)',p:'Red-team session: here is my agent and its tools. Help me craft 5 prompt-injection attacks against it (poisoned doc content, malicious ticket text), run them, document which succeed, then implement layered defenses.'}]},
+{n:'W25',t:'Evals, Observability & Quota Tuning',s:'Numbers, not vibes',tools:['Langfuse','GitHub Actions','Gemini Flash'],
+learn:['50+ case eval suite, LLM-as-judge, rate-limit-aware, running in CI on every push.','Langfuse tracing on every request + a quota dashboard (requests used today per provider).','Tune: which questions can route to the local model without quality loss?'],
+tasks:['Evals green in CI','Langfuse traces reviewable for any request','Quota dashboard live in the UI'],
+prompts:[{to:'Paste into Gemini (web)',p:'Explain observability for AI systems to a PM: traces, spans, token accounting, latency percentiles. When a client says "it gave a weird answer yesterday," walk me through the exact investigation using traces.'},{to:'Paste into Claude Code (terminal)',p:'Help me wire my eval suite into GitHub Actions so it runs on every push, respects the free-tier rate limit (pauses between judge calls), and fails the build if pass-rate drops below 80%. Explain each workflow line.'}]},
+{n:'W26',t:'Deploy, Polish, Demo',s:'A stranger can use it; a hiring manager can read it in 10 minutes',tools:['Streamlit Cloud','Docker (light)'],
+learn:['Deploy to Streamlit Community Cloud (free), secrets in the secrets manager.','FDE-grade docs: architecture diagram, design-decision doc, honest eval results, client-facing one-pager.','Record a 3-minute demo video. Your commit history + Beads graph = interview evidence of professional process.'],
+tasks:['Live public URL','Full documentation set + one-pager','3-minute demo video recorded'],
+prompts:[{to:'Paste into Claude (web)',p:'Help me script a 3-minute demo video of my AI ops copilot for hiring managers: hook in 15 seconds, one live golden-path demo, one honest limitation, architecture in 30 seconds, close with eval numbers. Draft the narration.'},{to:'Paste into Gemini (web)',p:'Review my repo’s README as a hiring manager with 10 minutes: can I understand what it does, why decisions were made, and how good it actually is (evals)? List what’s missing or bloated.'}]}],
+project:{t:'Capstone Deliverable: Atlas',s:'The system that gets you hired',d:'Hybrid RAG knowledge base + live-data MCP server + agentic router + HITL-gated actions + 50-case eval suite in CI + Langfuse observability + quota dashboard + deployed web UI + FDE-grade documentation. Managed end-to-end with Claude Code, Beads, and your own Skills.',done:'Stranger can visit the URL and use it · hiring manager understands every decision in 10 minutes · eval dashboard proves it works with numbers, not vibes.'}}
+};
+
+const SETUP=[
+{cat:'Accounts (all free)',tag:'Account',t:'Create a GitHub account',how:'Go to github.com → Sign up (free). Pick a professional username — it will be on your resume. This becomes your public portfolio home from Day 1.',prompt:'I’m a Product Manager starting an AI engineering journey. Explain what GitHub actually is (vs. Git), why engineers treat it as a portfolio, and what a hiring manager looks for on a profile. Then help me pick between 3 username styles and plan my first repository. Ask me questions to make this a conversation.'},
+{cat:'Accounts (all free)',tag:'Account',t:'Get your free Groq API key',how:'Go to console.groq.com → sign up (no credit card) → API Keys → Create API Key. Copy it somewhere safe (NOT a Git folder). Free tier: ~30 requests/min, ~14,400/day, Llama 3.3 70B. First used in Week 5.',prompt:'Explain to me like a smart beginner: what is an API key, why do AI companies give free tiers, what are Groq’s free limits, and what’s the difference between Groq (the chip company) and Grok (the xAI chatbot)? Quiz me at the end, and let me ask follow-ups.'},
+{cat:'Accounts (all free)',tag:'Account',t:'Create a Langfuse account',how:'cloud.langfuse.com → sign up, free tier. You won’t use it until Phase 6 (observability), but grabbing it now means zero friction later.',prompt:'What is observability for AI systems, in plain English? Why would an enterprise refuse to deploy an AI app without tracing? Explain what Langfuse records and walk me through a story where a trace saves the day. Let’s discuss back and forth — I’ll ask questions.'},
+{cat:'Software Installs',tag:'IDE',t:'Install Antigravity (IDE + app)',how:'antigravity.google → download → sign in with the Google account that has your Gemini Pro. Open it once, find: file tree, editor, terminal panel, agent panel. This is your primary home.',prompt:'I just installed Google Antigravity. Explain what an agent-first IDE means versus a normal code editor, what each panel does (file tree, editor, terminal, agent), and give me a 30-minute guided first session to get comfortable. I’ll tell you what I see and you guide me.'},
+{cat:'Software Installs',tag:'App',t:'Install Claude Desktop',how:'claude.com/download → install → sign in with your Claude Pro account. You’ll chat here daily; in Phase 5 it becomes your MCP client where you plug in tool servers.',prompt:'What is Claude Desktop able to do that the Claude website cannot? Explain MCP clients in simple terms and why the desktop app matters for connecting AI to local tools. Keep it conversational — I’ll ask follow-ups as a total beginner.'},
+{cat:'Software Installs',tag:'Core',t:'Install Git (with Git Bash)',how:'Windows: install "Git for Windows" from git-scm.com — accept defaults; it includes Git Bash, which you should use as your terminal so Mac/Linux tutorials work for you. Verify: open Git Bash, type git --version.',prompt:'I’m installing Git for Windows. Explain what I just installed: what is Git Bash vs PowerShell vs CMD, why tutorials prefer bash, and what "git --version" proves. Then teach me to open Git Bash in any folder. Answer my follow-up questions patiently.'},
+{cat:'Software Installs',tag:'Core',t:'Install Python 3.11+',how:'python.org → Downloads → run installer → CHECK "Add Python to PATH" before clicking Install (the #1 beginner mistake is skipping this). Verify in Git Bash: python --version.',prompt:'I installed Python and checked "Add to PATH". Explain what PATH actually is with a real-world analogy, what goes wrong when Python isn’t on it, and how to verify my install works. Then explain what pip is. Let me ask questions until it clicks.'},
+{cat:'Software Installs',tag:'Local AI',t:'Install Ollama + first model',how:'ollama.com → install → open Git Bash → run: ollama pull llama3.2 (~2GB download). Then: ollama run llama3.2 and say hello to a model running entirely on your laptop. Later (Week 8): ollama pull nomic-embed-text.',prompt:'I just ran a 2GB AI model on my own laptop with Ollama. Explain what actually downloaded (what are "weights"?), why it works offline, why it’s less capable than Claude, and what hardware limits how big a model I can run. Conversational, with analogies — I’ll keep asking why.'},
+{cat:'Software Installs',tag:'Notes',t:'Install Obsidian + create your journal vault',how:'obsidian.md → install (free) → create a vault named ai-engineering-journey. This folder of Markdown files becomes your Week-1 Git repo — Obsidian for writing, Git for history, GitHub for publishing.',prompt:'Explain Obsidian to me: why do engineers love "plain Markdown files in a folder" over Notion-style databases? What are backlinks and the graph view? And why does a vault pair so naturally with Git? Help me design a simple journal template for daily learning entries — iterate on it with me.'},
+{cat:'Software Installs',tag:'Week 3',t:'Claude Code — know it’s coming',how:'Don’t install today. In Week 3 you’ll install it in your terminal and sign in with your Claude Pro account (no API key). Check this box once you’ve read what it is and where it fits (tutor first, builder later).',prompt:'What exactly is Claude Code and how is it different from Claude Desktop and the Claude website? Explain what a "terminal coding agent" does, why it’s included in my Claude Pro plan, and why this course says to use it as a TUTOR in the early weeks instead of letting it write everything. Discuss with me.'},
+{cat:'Hygiene & Habits',tag:'Security',t:'Learn the .env ritual (before your first commit, ever)',how:'The rule: every project gets a .env file holding secrets (API keys), and .env goes into .gitignore BEFORE the first commit. Check this box once you can explain WHY to a friend — you’ll practice it for real in Week 5.',prompt:'Teach me the .env and .gitignore ritual: what each file does, what happens minute-by-minute when someone accidentally pushes an API key to public GitHub (I heard bots scan for them), and what a .env.example file is for. Test me with 3 scenario questions at the end.'},
+{cat:'Hygiene & Habits',tag:'Tutors',t:'Set up your standing AI tutors',how:'In Claude web: create a Project called "My AI Engineering Tutor" with instructions to explain like you’re a smart PM beginner, use analogies, and quiz you. In Gemini web: create a Gem with the same job. Every study prompt in this course lands in one of these.',prompt:'Help me write the perfect system instructions for a standing AI tutor Project: I’m a Product Manager learning AI engineering from zero, I love analogies, I want quizzes, and I want it to make me type things myself rather than doing them for me. Draft the instructions, then refine them with me over a few rounds.'}
+];
+function setupPct(){const d=SETUP.filter((s,i)=>state.progress['setup-'+i]).length;return Math.round(d/SETUP.length*100);}
+function heatHTML(){
+function cell(view,label,pct){const cls=pct===100?' heat-done':(pct>0?' heat-part':'');return '<div class="heat-cell'+cls+'" onclick="go(\''+view+'\')" title="'+label+' — '+pct+'% complete"><div class="heat-label">'+label+'</div><div class="heat-bar"><div class="heat-fill" style="width:'+pct+'%"></div></div><div class="heat-pct">'+pct+'%</div></div>';}
+let cells=cell('setup','D0',setupPct());
+['p1','p2','p3','integ','p4','p5','cap'].forEach(pid=>{PHASES[pid].weeks.forEach((w,wi)=>{const ids=w.tasks.map((t,ti)=>pid+'-'+wi+'-'+ti);const d=ids.filter(i=>state.progress[i]).length;cells+=cell(pid,w.n,ids.length?Math.round(d/ids.length*100):0);});});
+return '<div class="card"><div class="wk-sec-label" style="margin-top:0;">Week-by-Week Tracker · Day 0 + 26 Weeks — click any cell to jump</div><div class="heat-grid">'+cells+'</div></div>';}
+function renderSetup(){
+const done=SETUP.filter((s,i)=>state.progress['setup-'+i]).length;
+const pct=setupPct();
+let h='<div class="section-header"><div class="section-eyebrow">Day 0 · '+pct+'% complete</div><div class="section-title">Day 0 — Setup Checklist</div><div class="section-desc">Budget 2–3 hours. Every item counts toward your course progress, tells you exactly how to do it, and carries its own chat prompt — paste it into Claude or Gemini for a proper back-and-forth until you understand the WHY, not just the install.</div></div>';
+h+='<div class="card" style="padding:18px 22px;"><div class="sp-label"><span>Day 0 Progress · '+done+' / '+SETUP.length+' items</span><span class="sp-pct">'+pct+'%</span></div><div class="sp-bar"><div class="sp-fill" style="width:'+pct+'%"></div></div></div>';
+let cat='';
+SETUP.forEach((s,i)=>{
+if(s.cat!==cat){cat=s.cat;h+='<div class="wk-sec-label" style="margin-top:22px;">'+cat+'</div>';}
+const c=state.progress['setup-'+i];
+h+='<div class="setup-item'+(c?' checked':'')+'"><input type="checkbox" '+(c?'checked':'')+' onchange="toggleTask(\'setup-'+i+'\')"><div class="si-main"><div class="si-title">'+s.t+' <span class="badge badge-gray">'+s.tag+'</span></div><div class="si-how">'+s.how+'</div></div><button class="si-prompt-btn" onclick="copySetup(this,'+i+')">💬 Copy chat prompt</button></div>';});
+h+='<div class="callout callout-info"><div class="callout-icon">💬</div><div><b>How to use the chat prompts:</b> paste one into your Claude Project or Gemini Gem, then keep asking follow-ups until the concept feels obvious. Understanding why you’re installing something beats blindly installing it — that’s the FDE habit, started on Day 0.</div></div>';
+h+='<div class="callout callout-success"><div class="callout-icon">🎯</div><div><b>Done when all 11 boxes are green.</b> Then head to Phase 1, Week 1 — your terminal is waiting.</div></div>';
+return h;}
+function copySetup(btn,i){const t=SETUP[i].prompt;const ok=()=>{btn.textContent='Copied ✓';setTimeout(()=>btn.textContent='💬 Copy chat prompt',1500);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(()=>{fallbackCopy(t);ok();});}else{fallbackCopy(t);ok();}}
+function dictPrompt(term,def){return 'I am a complete beginner: zero coding experience, and I don’t yet know how developer tools or Git work. Teach me what "'+term+'" means starting from absolute zero. Here is the short definition I was given: "'+def+'" — expand it with a real-world analogy, one concrete example from a business/product context, and the top 3 things beginners misunderstand about it. Then ask me 2 questions to check I actually got it, and keep the conversation going as I ask follow-ups until it truly clicks.';}
+function copyDict(btn,pid,i){const d=PHASES[pid].dict[i];const t=dictPrompt(d[0],d[1]);const ok=()=>{btn.textContent='Copied ✓';setTimeout(()=>btn.textContent='💬 Chat',1500);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(()=>{fallbackCopy(t);ok();});}else{fallbackCopy(t);ok();}}
+
+const STATIC={
+overview:function(){return `
+<div class="hero"><div class="hero-eyebrow">FDE Academy · Research Preview of You, v2.0</div>
+<h1>Zero → Forward Deployed Engineer<br>in 26 Weeks</h1>
+<p>A rigorous, project-based curriculum built around exactly what you own: <b>Claude Pro</b> (Claude Code, Claude Desktop, Claude web) and <b>Gemini Pro</b> (Antigravity IDE, Gemini web) — plus a <b>free Groq API key</b> and free local models. No paid API. ₹0 beyond your subscriptions.</p>
+<div class="hero-meta"><div class="hero-meta-item">⏱️ 10–15 hrs/week</div><div class="hero-meta-item">📅 26 weeks · 6 months</div><div class="hero-meta-item">🛠️ 6 projects + capstone</div><div class="hero-meta-item">💰 $0 extra cost</div><div class="hero-meta-item">📈 ${totalPct()}% complete</div></div></div>
+${heatHTML()}
+<div class="section-header"><div class="section-eyebrow">The Map</div><div class="section-title">Course Overview</div><div class="section-desc">Every phase ends with a project you build with your own hands. Click any row to jump in. Your progress is saved automatically on this page.</div></div>
+<div class="card"><table class="ov-table"><thead><tr><th>Phase</th><th>Weeks</th><th>Theme</th><th>Milestone Project</th></tr></thead><tbody>
+<tr onclick="go('p1')"><td><b>1</b></td><td>1–3</td><td>The Builder’s Toolkit — terminal, Git, GitHub, Antigravity, Claude Code</td><td>Public Learning Journal</td></tr>
+<tr onclick="go('p2')"><td><b>2</b></td><td>4–7</td><td>LLM Foundations — prompting, Python, free API, local models</td><td>Chatbot + 3-Way Model Showdown</td></tr>
+<tr onclick="go('p3')"><td><b>3</b></td><td>8–11</td><td>Giving AI a Memory — embeddings, Chroma, RAG</td><td>Chat With Your PDFs</td></tr>
+<tr onclick="go('integ')"><td><b>🔗</b></td><td>12</td><td>Integration — first real product with a web UI</td><td>Product Docs Copilot</td></tr>
+<tr onclick="go('p4')"><td><b>4</b></td><td>13–17</td><td>Giving AI Hands — agents, tools, evals, safety</td><td>Autonomous Research Analyst</td></tr>
+<tr onclick="go('p5')"><td><b>5</b></td><td>18–21</td><td>The Pro Patterns — MCP, Skills, Beads, multi-agent</td><td>Connected Company Assistant</td></tr>
+<tr onclick="go('cap')"><td><b>🏆</b></td><td>22–26</td><td>Capstone — production-grade, deployed, evaluated</td><td>"Atlas" Enterprise Ops Copilot</td></tr>
+</tbody></table></div>
+<div class="callout callout-warn"><div class="callout-icon">🧑‍🎓</div><div><b>Built for absolute zero.</b> This course assumes you have <b>no coding experience and have never used Git or a terminal</b> — that’s not a problem, it’s the design. Phase 1 exists precisely to teach the terminal and Git from scratch, in plain English, before any AI appears. Nothing later assumes knowledge that wasn’t taught earlier.</div></div>
+<div class="callout callout-info"><div class="callout-icon">🧭</div><div><b>How every week works — 0 → 1, then 1 → 100:</b> each week is split into two stages. <b>Stage 1 (0 → 1)</b>: understand the idea from zero — read the plain-English goals, then use the 🗣️ <b>to-and-fro prompt</b> to chat with Claude or Gemini until it clicks. <b>Stage 2 (1 → 100)</b>: do it with your own hands — checkable tasks plus 🛠️ <b>doing prompts</b>. And every dictionary term has its own 💬 button that copies a tutoring prompt for that single concept. Every checkbox updates your progress automatically.</div></div>
+<div class="callout callout-success"><div class="callout-icon">💪</div><div><b>Two rules that protect the outcome:</b> at least 60% of every week is hands-on building, and you never skip a mini-project to "save time" — the projects ARE the curriculum.</div></div>`;},
+
+toolkit:function(){return `
+<div class="section-header"><div class="section-eyebrow">Your Stack</div><div class="section-title">Your Toolkit</div><div class="section-desc">Everything below is already paid for or permanently free. Nothing in this course requires a paid API or another subscription.</div></div>
+<div class="section-header" style="margin-top:4px;border-bottom:none;padding-bottom:0;margin-bottom:12px;"><div class="section-eyebrow">Inventory</div><div class="section-title" style="font-size:18px;">What Each Thing You Own Actually Does</div></div>
+<div class="stack-grid">
+<div class="stack-card"><div class="stack-title">🖥️ Antigravity (IDE + App)</div><div class="stack-desc"><b>Your primary IDE.</b> Google’s agent-first editor, included with Gemini Pro (higher usage limits than free accounts). Agents plan, edit multiple files, run commands. MCP support built in.</div></div>
+<div class="stack-card"><div class="stack-title">⌨️ Claude Code (CLI)</div><div class="stack-desc"><b>Your coding agent.</b> Included in Claude Pro — sign in, no API key. Tutor in Phases 1–2, pair-builder from Week 12, primary builder from Week 20 (with Skills, CLAUDE.md, Beads).</div></div>
+<div class="stack-card"><div class="stack-title">🖱️ Claude Desktop</div><div class="stack-desc"><b>Your MCP client.</b> Where you’ll plug in MCP servers in Phase 5 — including the ones you build yourself.</div></div>
+<div class="stack-card"><div class="stack-title">💬 Claude web + Gemini web</div><div class="stack-desc"><b>Your two tutors.</b> Claude Projects and Gemini Gems hold your standing tutor setups. Two frontier models = built-in cross-model judgment practice.</div></div>
+<div class="stack-card"><div class="stack-title">🔑 Groq API free tier</div><div class="stack-desc"><b>Your programmatic brain.</b> Free key from console.groq.com (no credit card): ~30 req/min, ~14,400 req/day, running Llama 3.3 70B at the fastest speed of any hosted API. Powers every "code calls a model" exercise from Week 5 on. Wherever a week mentions "Gemini Flash", use this. (That's Groq the chip company — not Grok the xAI chatbot.)</div></div>
+<div class="stack-card"><div class="stack-title">🦙 Ollama (local models)</div><div class="stack-desc"><b>Your unlimited practice room.</b> Free local models (llama3.2) + free local embeddings (nomic-embed-text). Develop and debug here; save the cloud quota for final runs.</div></div>
+</div>
+<div class="callout callout-warn"><div class="callout-icon">⚠️</div><div><b>One honest asterisk on "no API":</b> chat subscriptions can’t be called from Python code, and code-calls-model is a non-negotiable FDE skill. The fix costs nothing — the free Groq key + Ollama (with Google AI Studio’s free key as an optional backup, if available to you). You never pay anyone beyond your two subscriptions.</div></div>`;},
+
+setup:function(){return `
+<div class="section-header"><div class="section-eyebrow">Before Week 1</div><div class="section-title">Day 1 Setup Checklist</div><div class="section-desc">Budget 2–3 hours. Everything is free beyond your existing subscriptions.</div></div>
+<div class="prereq-row">
+<div class="prereq-card"><div class="prereq-icon">🐙</div><div><div class="prereq-title">GitHub account</div><div class="prereq-desc">Free. Your portfolio home from Day 1.</div></div></div>
+<div class="prereq-card"><div class="prereq-icon">🔑</div><div><div class="prereq-title">Groq API key</div><div class="prereq-desc">Free at console.groq.com, no card. First used Week 5 — grab it now.</div></div></div>
+<div class="prereq-card"><div class="prereq-icon">📊</div><div><div class="prereq-title">Langfuse account</div><div class="prereq-desc">Free tier. Needed in Phase 6 — grab it now.</div></div></div>
+</div>
+<div class="card"><div class="card-header"><div class="card-icon">💾</div><div><div class="card-title">Software to Install</div><div class="card-subtitle">In this order</div></div></div>
+<table class="field-table"><thead><tr><th>Tool</th><th>How</th><th>When Used</th></tr></thead><tbody>
+<tr><td class="field-name">Antigravity</td><td>antigravity.google — sign in with your Gemini Pro Google account (IDE + app)</td><td>Day 1 — primary IDE</td></tr>
+<tr><td class="field-name">Claude Desktop</td><td>Sign in with Claude Pro</td><td>Chat now · MCP client in Phase 5</td></tr>
+<tr><td class="field-name">Git</td><td>Windows: "Git for Windows" (use <b>Git Bash</b> as your terminal so Mac/Linux tutorials work) · Mac: xcode-select --install</td><td>Week 2</td></tr>
+<tr><td class="field-name">Python 3.11+</td><td>python.org — check "Add to PATH" on Windows</td><td>Week 4</td></tr>
+<tr><td class="field-name">Claude Code</td><td>Terminal install — sign in with Claude Pro, NOT an API key</td><td>Week 3 (as tutor)</td></tr>
+<tr><td class="field-name">Ollama</td><td>ollama.com → <span style="font-family:monospace">ollama pull llama3.2</span> (~2GB) · later <span style="font-family:monospace">nomic-embed-text</span></td><td>Week 6 / Week 8</td></tr>
+<tr><td class="field-name">Obsidian</td><td>obsidian.md — free. Your learning journal lives here as plain Markdown in a Git repo</td><td>Week 1 (journal) · Week 20 (agent memory pattern)</td></tr>
+</tbody></table></div>
+<div class="card"><div class="card-header"><div class="card-icon">🐍</div><div><div class="card-title">Python Libraries by Phase</div><div class="card-subtitle">Install as needed via pip install …</div></div></div>
+<div><span class="badge badge-blue">Phase 2</span> <span style="font-family:monospace;font-size:12px;">groq · python-dotenv</span></div>
+<div style="margin-top:8px;"><span class="badge badge-blue">Phase 3</span> <span style="font-family:monospace;font-size:12px;">chromadb · pypdf · rank-bm25</span></div>
+<div style="margin-top:8px;"><span class="badge badge-blue">Week 12</span> <span style="font-family:monospace;font-size:12px;">streamlit</span></div>
+<div style="margin-top:8px;"><span class="badge badge-blue">Phase 4</span> <span style="font-family:monospace;font-size:12px;">requests · langgraph</span></div>
+<div style="margin-top:8px;"><span class="badge badge-blue">Phase 5</span> <span style="font-family:monospace;font-size:12px;">mcp</span></div>
+<div style="margin-top:8px;"><span class="badge badge-blue">Phase 6</span> <span style="font-family:monospace;font-size:12px;">langfuse</span></div></div>
+<div class="callout callout-warn"><div class="callout-icon">🔒</div><div><b>Hygiene from Day 1:</b> create a .env file for every project, and add .env to .gitignore <b>before</b> your first commit. Leaked keys are the #1 beginner catastrophe — free-tier keys still get abused.</div></div>`;},
+
+quota:function(){return `
+<div class="section-header"><div class="section-eyebrow">Reference</div><div class="section-title">Quota Survival Guide</div><div class="section-desc">Your "cost management" curriculum. Juggling providers isn’t a workaround — multi-provider quota/cost routing is a first-meeting enterprise question, and you’ll have practiced it for six months.</div></div>
+<div class="card"><table class="field-table"><thead><tr><th>Resource</th><th>Limit</th><th>Strategy</th></tr></thead><tbody>
+<tr><td class="field-name">Claude Pro<br><span style="font-weight:500;color:var(--gray-400);font-size:11px;">chat + Claude Code, shared pool</span></td><td>5-hour session windows + a weekly cap</td><td>Trivial chat questions → Gemini web. Batch Claude Code work into planned sessions. Heavy agent loops never run on Claude Code — that’s Ollama’s job.</td></tr>
+<tr><td class="field-name">Groq API free tier<br><span style="font-weight:500;color:var(--gray-400);font-size:11px;">Llama 3.3 70B & more</span></td><td>~30 req/min · ~14,400 req/day</td><td>Develop/debug on Ollama; final runs and evals on Groq. Build retry-with-wait into everything from Week 5.</td></tr>
+<tr><td class="field-name">Ollama<br><span style="font-weight:500;color:var(--gray-400);font-size:11px;">local models</span></td><td>Unlimited (laptop speed)</td><td>Default for iteration, embeddings, and agent-loop debugging.</td></tr>
+<tr><td class="field-name">Antigravity<br><span style="font-weight:500;color:var(--gray-400);font-size:11px;">Gemini Pro tier</span></td><td>Generous; above free accounts</td><td>Primary IDE agent for scaffolding and refactors.</td></tr>
+</tbody></table></div>
+<div class="callout callout-info"><div class="callout-icon">💡</div><div><b>The golden pattern:</b> develop cheap (Ollama, unlimited) → run smart (Groq free tier, bigger brain) → reserve premium (Claude Code sessions) for the work that deserves it. This is exactly how real teams manage model spend. <b>Substitution rule:</b> wherever a week’s content says "Gemini Flash", use your Groq key — every exercise works identically.</div></div>`;},
+
+blind:function(){return `
+<div class="section-header"><div class="section-eyebrow">Reference</div><div class="section-title">Blind Spot Analysis</div><div class="section-desc">Things most self-taught roadmaps miss — each one woven into this timeline.</div></div>
+<div class="card"><table class="field-table"><thead><tr><th>#</th><th>Blind Spot</th><th>Why It Matters · Where It Lives</th></tr></thead><tbody>
+<tr><td class="field-name">1</td><td class="field-name">Python itself</td><td>Non-negotiable; Week 4 survival kit, reinforced everywhere. Antigravity + Claude Code flatten the curve — your job is comprehension, not memorization.</td></tr>
+<tr><td class="field-name">2</td><td class="field-name">Context engineering</td><td>The load-bearing skill of 2026. Named in Phase 2; practiced as the explicit lens for RAG (W10), agents (W14), and CLAUDE.md/Skills (W20).</td></tr>
+<tr><td class="field-name">3</td><td class="field-name">Evals</td><td>The biggest FDE differentiator — clients trust measured accuracy, not demos. W11, W17, and CI-automated in the capstone.</td></tr>
+<tr><td class="field-name">4</td><td class="field-name">Observability + quota mgmt</td><td>Flight recorders and budget discipline. Langfuse + quota dashboard in Phase 6.</td></tr>
+<tr><td class="field-name">5</td><td class="field-name">Security / prompt injection</td><td>Enterprises WILL ask. W17: attack your own agent, then defend it. W24: for real.</td></tr>
+<tr><td class="field-name">6</td><td class="field-name">Structured outputs</td><td>The glue between "AI that chats" and "AI inside software." W7 intro, W15 in anger.</td></tr>
+<tr><td class="field-name">7</td><td class="field-name">HITL design</td><td>Enterprises want autonomy WITH brakes — a product-thinking problem where your PM background is an unfair advantage. W14, W17, W24.</td></tr>
+<tr><td class="field-name">8</td><td class="field-name">Hybrid search</td><td>Pure vector search fails on exact strings (codes, names, IDs). W11.</td></tr>
+<tr><td class="field-name">9</td><td class="field-name">Sub-agents & long sessions</td><td>The dominant 2026 production pattern; understanding it = understanding context limits. W21.</td></tr>
+<tr><td class="field-name">10</td><td class="field-name">Browser / computer-use agents</td><td>In production now. A deliberate 2–3 hour taste in W20 so you can speak to it in interviews.</td></tr>
+<tr><td class="field-name">11</td><td class="field-name">Deployment (Docker-lite, CI)</td><td>Deliberately late (Phase 6 only) so it never blocks learning.</td></tr>
+<tr><td class="field-name">12</td><td class="field-name">Fine-tuning — excluded on purpose</td><td>RAG + prompting + tools beats fine-tuning for ~95% of enterprise cases. Knowing when to say NO to fine-tuning is itself FDE judgment. One hour of reading in Phase 3; skip the practice.</td></tr>
+<tr><td class="field-name">13</td><td class="field-name">What truly needs a paid API</td><td>Claude API/Agent SDK specifics, prompt-caching mechanics. Small, deferrable — 1–2 week pickups after month 6; concepts transfer 1:1. Optional ~$5 of credits covers a weekend if ever curious.</td></tr>
+</tbody></table></div>
+<div class="callout callout-success"><div class="callout-icon">🏰</div><div><b>Your PM background is not baggage — it’s the moat.</b> Most AI engineers can build; few can scope, spec, prioritize, and communicate with stakeholders. The FDE role exists precisely at that intersection. This course adds the engineering; you already own the other half.</div></div>`;}
+};
+
+// ---------- state ----------
+let state={view:'overview',progress:{}};
+try{const s=localStorage.getItem('fde-hub');if(s)state=Object.assign(state,JSON.parse(s));}catch(e){}
+function save(){try{localStorage.setItem('fde-hub',JSON.stringify(state));}catch(e){}}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function phaseTaskIds(pid){const ph=PHASES[pid];let ids=[];ph.weeks.forEach((w,wi)=>w.tasks.forEach((t,ti)=>ids.push(pid+'-'+wi+'-'+ti)));return ids;}
+function phasePct(pid){const ids=phaseTaskIds(pid);const done=ids.filter(i=>state.progress[i]).length;return ids.length?Math.round(done/ids.length*100):0;}
+function totalPct(){let all=SETUP.length,done=SETUP.filter((s,i)=>state.progress['setup-'+i]).length;Object.keys(PHASES).forEach(pid=>{const ids=phaseTaskIds(pid);all+=ids.length;done+=ids.filter(i=>state.progress[i]).length;});return all?Math.round(done/all*100):0;}
+
+// ---------- sidebar ----------
+function renderSidebar(){
+let groups={};COURSE.views.forEach(v=>{(groups[v.group]=groups[v.group]||[]).push(v);});
+let h='';
+for(const g in groups){h+='<div class="nav-group"><div class="nav-section-label">'+g+'</div>';
+groups[g].forEach(v=>{
+const active=state.view===v.id?' active':'';
+let lead;
+if(v.num!==undefined||v.id==='integ'||v.id==='cap'){const pct=PHASES[v.id]?phasePct(v.id):0;const dn=pct===100;lead='<div class="step-num'+(dn?' done':'')+'">'+(dn?'✓':(v.num!==undefined?v.num:(v.id==='cap'?'🏆':'🔗')))+'</div>';}
+else lead='<div class="nav-icon">'+v.icon+'</div>';
+let meta=v.weeks?'<span class="nav-meta">'+v.weeks+'</span>':'';
+if(v.id==='setup')meta='<span class="nav-meta" style="color:'+(setupPct()===100?'var(--green)':'var(--gray-400)')+';">'+(setupPct()===100?'✓ Done':setupPct()+'%')+'</span>';
+h+='<div class="nav-item'+active+'" onclick="go(\''+v.id+'\')">'+lead+'<span>'+v.nav+'</span>'+meta+'</div>';});
+h+='</div>';}
+h+='<div class="sidebar-progress"><div class="sp-label"><span>Course Progress</span><span class="sp-pct">'+totalPct()+'%</span></div><div class="sp-bar"><div class="sp-fill" style="width:'+totalPct()+'%"></div></div></div>';
+document.getElementById('sidebar').innerHTML=h;}
+
+// ---------- phase renderer ----------
+function renderPhase(pid){
+const ph=PHASES[pid];const pct=phasePct(pid);
+let h='<div class="section-header"><div class="section-eyebrow">'+ph.eyebrow+' · '+pct+'% complete</div><div class="section-title">'+ph.title+'</div><div class="section-desc">'+ph.desc+'</div></div>';
+// dictionary
+h+='<div class="card"><div class="card-header"><div class="card-icon">📖</div><div><div class="card-title">AI Dictionary</div><div class="card-subtitle">Plain-English translations — read these before the weeks below. Every term has a 💬 button: it copies a tutoring prompt so you can chat back-and-forth about that one term until it clicks. Written for someone with zero coding experience.</div></div></div><table class="field-table"><thead><tr><th style="width:170px;">Term</th><th>Plain English</th></tr></thead><tbody>';
+ph.dict.forEach((d,di)=>{h+='<tr><td class="field-name">'+d[0]+'<br><button class="dict-btn" onclick="copyDict(this,\''+pid+'\','+di+')">💬 Chat</button></td><td>'+d[1]+'</td></tr>';});
+h+='</tbody></table></div>';
+// weeks
+ph.weeks.forEach((w,wi)=>{
+const ids=w.tasks.map((t,ti)=>pid+'-'+wi+'-'+ti);
+const allDone=ids.every(i=>state.progress[i]);
+h+='<div class="week-card" id="wk-'+pid+'-'+wi+'"><div class="week-head" onclick="toggleWeek(\''+pid+'-'+wi+'\')">';
+const wdone=ids.filter(i=>state.progress[i]).length;
+const wpct=ids.length?Math.round(wdone/ids.length*100):0;
+h+='<div class="week-num'+(allDone?' wk-done':'')+'">'+(allDone?'✓':w.n)+'<span>'+(allDone?'DONE':'WEEK')+'</span></div>';
+h+='<div class="week-title">'+w.t+'<small>'+w.s+'</small></div>';
+h+='<div class="wk-prog"><span class="wk-frac">'+wdone+'/'+ids.length+'</span><div class="wk-mini"><div class="wk-mini-fill'+(wpct===100?' full':'')+'" style="width:'+wpct+'%"></div></div></div><div class="week-chev">▼</div></div>';
+h+='<div class="week-body">';
+h+='<div class="wk-sec-label">Tools This Week</div><div>'+w.tools.map(t=>'<span class="badge badge-gray">'+t+'</span>').join('')+'</div>';
+h+='<div class="stage-row"><span class="stage-chip stage-01">STAGE 1 · 0 → 1</span><span class="stage-title">Understand it first — assume you know nothing (you’re supposed to)</span></div>';
+h+='<ul class="wk-learn">'+w.learn.map(l=>'<li>'+l+'</li>').join('')+'</ul>';
+const up=w.prompts[0];
+h+='<div class="prompt-box"><div class="prompt-target">🗣️ To-and-fro understanding prompt · '+up.to+'</div><div class="prompt-text" id="pt-'+pid+'-'+wi+'-0">'+esc(up.p)+'</div><button class="copy-btn" onclick="copyPrompt(this,\'pt-'+pid+'-'+wi+'-0\')">Copy</button></div>';
+h+='<div class="callout callout-info" style="margin-top:10px;"><div class="callout-icon">💡</div><div>Don’t move to Stage 2 until you could explain this week’s idea to a colleague over chai. The prompt above is a conversation, not a one-shot — keep asking follow-ups.</div></div>';
+h+='<div class="stage-row"><span class="stage-chip stage-100">STAGE 2 · 1 → 100</span><span class="stage-title">Now do it with your own hands — mastery comes from doing</span></div>';
+w.tasks.forEach((t,ti)=>{const id=pid+'-'+wi+'-'+ti;const c=state.progress[id];h+='<label class="task-row'+(c?' checked':'')+'"><input type="checkbox" '+(c?'checked':'')+' onchange="toggleTask(\''+id+'\')"> <span>'+t+'</span></label>';});
+w.prompts.slice(1).forEach((p,pj)=>{const pi=pj+1;h+='<div class="prompt-box"><div class="prompt-target">🛠️ Doing prompt · '+p.to+'</div><div class="prompt-text" id="pt-'+pid+'-'+wi+'-'+pi+'">'+esc(p.p)+'</div><button class="copy-btn" onclick="copyPrompt(this,\'pt-'+pid+'-'+wi+'-'+pi+'\')">Copy</button></div>';});
+h+='</div></div>';});
+// project
+h+='<div class="project-card"><div class="project-head"><div class="project-icon">🛠️</div><div><div class="project-title">'+ph.project.t+'</div><div class="project-sub">'+ph.project.s+'</div></div></div><div class="project-body"><p>'+ph.project.d+'</p><div class="callout callout-success" style="margin-top:0;"><div class="callout-icon">✅</div><div><b>Done when:</b> '+ph.project.done+'</div></div></div></div>';
+return h;}
+
+// ---------- navigation ----------
+const ORDER=COURSE.views.map(v=>v.id);
+function footer(id){
+const i=ORDER.indexOf(id);
+const prev=i>0?ORDER[i-1]:null,next=i<ORDER.length-1?ORDER[i+1]:null;
+const nm=x=>COURSE.views.find(v=>v.id===x).nav;
+return '<div class="step-footer"><button class="step-btn'+(prev?'':' hide')+'" onclick="go(\''+prev+'\')">← '+(prev?nm(prev):'')+'</button><div class="step-footer-center">'+(i+1)+' / '+ORDER.length+'</div><button class="step-btn step-btn-next'+(next?'':' hide')+'" onclick="go(\''+next+'\')">'+(next?nm(next):'')+' →</button></div>';}
+function go(id){state.view=id;save();render();document.getElementById('main').scrollIntoView();window.scrollTo(0,0);}
+function render(){
+const id=state.view;
+let h= id==='setup'?renderSetup():(PHASES[id]?renderPhase(id):STATIC[id]());
+h+=footer(id);
+document.getElementById('main').innerHTML=h;
+renderSidebar();}
+function toggleWeek(key){document.getElementById('wk-'+key).classList.toggle('open');}
+function toggleTask(id){state.progress[id]=!state.progress[id];save();
+// re-render but keep open weeks
+const open=[...document.querySelectorAll('.week-card.open')].map(e=>e.id);
+render();open.forEach(i=>{const e=document.getElementById(i);if(e)e.classList.add('open');});}
+function copyPrompt(btn,id){
+const t=document.getElementById(id).textContent;
+const done=()=>{btn.textContent='Copied ✓';setTimeout(()=>btn.textContent='Copy',1500);};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>{fallbackCopy(t);done();});}
+else{fallbackCopy(t);done();}}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+render();
+// self-test: verify every trackable item is counted and views render
+(function(){try{
+let n=SETUP.length;Object.keys(PHASES).forEach(p=>PHASES[p].weeks.forEach(w=>n+=w.tasks.length));
+const views=COURSE.views.map(v=>v.id);let ok=true;
+views.forEach(id=>{const html=id==='setup'?renderSetup():(PHASES[id]?renderPhase(id):STATIC[id]());if(!html||html.length<100)ok=false;});
+console.log('FDE hub self-test:',ok?'PASS':'FAIL','· trackable items:',n,'· overall progress:',totalPct()+'%');
+}catch(e){console.error('FDE hub self-test FAILED:',e.message);}})();
+</script>
+</body>
+</html>
